@@ -151,4 +151,18 @@ describe('留念 HTTP 接口', () => {
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('NOT_FOUND');
   });
+
+  it('不存在的图片返回 404', async () => {
+    const { app } = buildTestApp();
+    const response = await request(app).get('/uploads/not-here.webp');
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('安全头不包含 upgrade-insecure-requests（避免纯 HTTP 部署下资源被强制升级）', async () => {
+    const { app } = buildTestApp();
+    const response = await request(app).get('/api/health');
+    expect(response.headers['content-security-policy']).toBeDefined();
+    expect(response.headers['content-security-policy']).not.toContain('upgrade-insecure-requests');
+  });
 });
