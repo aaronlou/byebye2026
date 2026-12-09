@@ -31,7 +31,12 @@
 }
 
 .channel__cta {
-  margin-top: 1.25rem;
+  margin-top: 1.4rem;
+}
+
+/* 引言之后直接落到第一张书卡，不要在首屏留出一段空谷 */
+.channel + .stream .entry:first-child {
+  padding-top: clamp(1.25rem, 3vh, 2rem);
 }
 
 /* ───────── 藏书票式的书卡 ───────── */

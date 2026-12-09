@@ -6,18 +6,22 @@
   place-items: start center;
   padding: clamp(1rem, 5vh, 3rem) 1rem;
   overflow-y: auto;
-  background: rgba(42, 39, 36, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  overscroll-behavior: contain;
+  /* 用一层很薄的纸把页面压下去，而不是蒙一层灰玻璃 */
+  background: rgba(246, 242, 234, 0.94);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   animation: fade 0.35s ease both;
 }
 
 .modal__panel {
   width: min(32rem, 100%);
   padding: clamp(1.5rem, 4vw, 2.25rem);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--hairline-strong);
   background: var(--paper-raised);
-  box-shadow: 0 40px 80px -40px rgba(42, 39, 36, 0.45);
+  box-shadow:
+    3px 3px 0 rgba(42, 39, 36, 0.05),
+    0 30px 60px -46px rgba(42, 39, 36, 0.5);
   animation: rise 0.55s var(--ease-out) both;
 }
 
@@ -75,6 +79,10 @@
 .form {
   display: grid;
   gap: 1.5rem;
+}
+
+.form__actions {
+  display: grid;
 }
 
 .field {
@@ -288,4 +296,47 @@
 .field__textarea--book {
   font-size: 1rem;
   line-height: 1.9;
+}
+
+
+/* ───────── 移动端：弹层是一张整页的信纸 ───────── */
+
+@media (max-width: 640px) {
+  .modal {
+    --modal-gutter: clamp(1.25rem, 5vw, 1.75rem);
+    padding: 0;
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .modal__panel {
+    width: 100%;
+    min-height: 100dvh;
+    padding: max(1.25rem, env(safe-area-inset-top)) var(--modal-gutter) 0;
+    border: 0;
+    background: var(--paper);
+    box-shadow: none;
+  }
+
+  .modal__header {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    z-index: 3;
+    padding-bottom: 0.85rem;
+    background: var(--paper);
+  }
+
+  .modal__tabs {
+    margin-top: 0.75rem;
+  }
+
+  .form__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 calc(-1 * var(--modal-gutter));
+    padding: 0.9rem var(--modal-gutter) calc(1.25rem + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(246, 242, 234, 0) 0%, var(--paper) 32%);
+  }
 }

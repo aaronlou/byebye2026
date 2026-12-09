@@ -123,9 +123,11 @@ export function BookForm({ isSubmitting, error, onSubmit }: BookFormProps) {
         </p>
       ) : null}
 
-      <button className="button button--solid button--block" type="submit" disabled={!canSubmit}>
-        {isSubmitting ? '正在留下…' : '留下这本书'}
-      </button>
+      <div className="form__actions">
+        <button className="button button--solid button--block" type="submit" disabled={!canSubmit}>
+          {isSubmitting ? '正在留下…' : '留下这本书'}
+        </button>
+      </div>
     </form>
   );
 }

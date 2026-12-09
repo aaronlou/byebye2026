@@ -68,9 +68,11 @@ export function NoteForm({ isSubmitting, error, onSubmit }: NoteFormProps) {
         </p>
       ) : null}
 
-      <button className="button button--solid button--block" type="submit" disabled={!canSubmit}>
-        {isSubmitting ? '正在留下…' : '留下'}
-      </button>
+      <div className="form__actions">
+        <button className="button button--solid button--block" type="submit" disabled={!canSubmit}>
+          {isSubmitting ? '正在留下…' : '留下'}
+        </button>
+      </div>
     </form>
   );
 }

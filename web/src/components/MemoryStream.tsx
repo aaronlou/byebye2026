@@ -23,7 +23,7 @@ const EMPTY_STATES: Record<FilterKind, { message: string; action: string; tab: C
   all: { message: '这里还空着。', action: '写下第一句话', tab: 'note' },
   note: { message: '还没有人留下一句话。', action: '写下第一句话', tab: 'note' },
   photos: { message: '还没有人分享照片。', action: '分享第一组照片', tab: 'photos' },
-  book: { message: '这里还没有书。', action: '分享第一本书', tab: 'book' },
+  book: { message: '还没有人把一本书留在这里。', action: '留下第一本书', tab: 'book' },
 };
 
 export function MemoryStream({

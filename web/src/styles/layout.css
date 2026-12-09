@@ -18,9 +18,16 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem var(--gutter);
-  background: rgba(246, 242, 234, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: transparent;
+  transition:
+    background-color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
+}
+
+/* 只有离开页首之后，页眉才成为一条实心纸边 */
+.site-header.is-scrolled {
+  background: var(--paper);
+  box-shadow: 0 1px 0 var(--hairline);
 }
 
 .site-header__brand {
@@ -63,6 +70,13 @@
 
 .button--block {
   width: 100%;
+}
+
+.button--compact {
+  padding: 0.8rem 1.9rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
 }
 
 .button:disabled {
@@ -139,8 +153,8 @@
   margin-top: clamp(1.75rem, 4vh, 2.5rem);
   color: var(--ink-soft);
   font-size: clamp(1rem, 2.4vw, 1.25rem);
-  letter-spacing: 0.22em;
-  text-indent: 0.22em;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
   animation-delay: 0.2s;
 }
 
@@ -148,7 +162,7 @@
   margin-top: 0.75rem;
   color: var(--ink-soft);
   font-size: 0.75rem;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.14em;
   animation-delay: 0.26s;
 }
 
@@ -169,7 +183,7 @@
   margin-top: clamp(1.5rem, 4vh, 2.25rem);
   color: var(--ink-soft);
   font-size: 0.75rem;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.16em;
   animation-delay: 0.42s;
 }
 

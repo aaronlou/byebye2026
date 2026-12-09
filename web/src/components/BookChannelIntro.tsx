@@ -13,7 +13,7 @@ export function BookChannelIntro({ onCompose }: BookChannelIntroProps) {
       <p className="channel__text">
         留下书名和几句想说的话。那些让你停下来的句子，也值得被另一个人读到。
       </p>
-      <button className="text-button channel__cta" type="button" onClick={onCompose}>
+      <button className="button button--compact channel__cta" type="button" onClick={onCompose}>
         分享一本书
       </button>
     </section>
