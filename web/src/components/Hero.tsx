@@ -33,8 +33,9 @@ export function Hero({ stats, onCompose }: HeroProps) {
         >
           <span className="hero__cta-label">写下你的留念</span>
           <span className="hero__cta-icon" aria-hidden="true">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
-              <path d="M8 3v10M3 8h10" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
             </svg>
           </span>
         </button>

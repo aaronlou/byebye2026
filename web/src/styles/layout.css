@@ -216,7 +216,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.7);
   transition:
     background-color 0.45s var(--ease-out),
-    color 0.45s var(--ease-out),
     box-shadow 0.45s var(--ease-out),
     transform 0.45s var(--ease-out);
 }
@@ -243,39 +242,40 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--hairline-strong);
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
+  color: var(--ink);
   transition:
     background-color 0.45s var(--ease-out),
+    border-color 0.45s var(--ease-out),
     color 0.45s var(--ease-out),
     transform 0.45s var(--ease-out);
 }
 
 .hero__cta-icon svg {
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 1.05rem;
+  height: 1.05rem;
 }
 
 .hero__cta:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: #f4efe5;
   box-shadow:
     4px 5px 0 rgba(42, 39, 36, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transform: translateY(-1px);
 }
 
 .hero__cta:hover::before {
-  border-color: rgba(246, 242, 234, 0.2);
+  border-color: var(--hairline-strong);
 }
 
+/* 悬停时只让印章里的笔尖落墨，不让整块按钮变黑 */
 .hero__cta:hover .hero__cta-icon {
-  background: var(--paper);
-  color: var(--ink);
-  transform: rotate(90deg);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
 }
 
 .hero__stats {
