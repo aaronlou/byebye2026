@@ -1,0 +1,20 @@
+services:
+  byebye2026:
+    # 本地构建时使用默认镜像名；生产部署由 GitHub Actions 通过 BYEBYE_IMAGE 指定
+    image: ${BYEBYE_IMAGE:-byebye2026:latest}
+    build: .
+    container_name: byebye2026
+    restart: unless-stopped
+    ports:
+      - '4000:4000'
+    environment:
+      NODE_ENV: production
+      PORT: '4000'
+      DATA_DIR: /data
+      TRUST_PROXY: 'true'
+      WRITE_RATE_LIMIT_PER_HOUR: '30'
+    volumes:
+      - byebye2026-data:/data
+
+volumes:
+  byebye2026-data:

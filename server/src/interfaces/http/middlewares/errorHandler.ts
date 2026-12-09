@@ -81,6 +81,11 @@ function toErrorBody(error: unknown): { status: number; payload: ErrorBody['erro
     return { status: 400, payload: { code: 'INVALID_JSON', message: '请求体不是合法的 JSON' } };
   }
 
+  // express.static 在 fallthrough: false 时抛出的「文件不存在」错误
+  if (typeof (error as { status?: unknown }).status === 'number' && (error as { status: number }).status === 404) {
+    return { status: 404, payload: { code: 'NOT_FOUND', message: '没有找到这个地址' } };
+  }
+
   return { status: 500, payload: { code: 'INTERNAL_ERROR', message: '服务器开小差了，请稍后再试' } };
 }
 

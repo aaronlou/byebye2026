@@ -39,6 +39,9 @@ export function createApp(dependencies: AppDependencies): Express {
           connectSrc: ["'self'"],
           objectSrc: ["'none'"],
           frameAncestors: ["'self'"],
+          // 去掉 helmet 默认的 upgrade-insecure-requests：
+          // 它会把 http 部署下的静态资源强制升级为 https，导致页面加载失败。
+          upgradeInsecureRequests: null,
         },
       },
       crossOriginResourcePolicy: { policy: 'same-origin' },
