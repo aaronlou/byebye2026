@@ -2,21 +2,31 @@ import { randomUUID } from 'node:crypto';
 
 import { DomainError } from '../../shared/domain/DomainError.js';
 import { Author } from './Author.js';
+import { Book } from './Book.js';
+import { BookShare } from './BookShare.js';
 import { MemoryId } from './MemoryId.js';
 import { NoteContent } from './NoteContent.js';
 import { Photo } from './Photo.js';
 
-export type MemoryKind = 'note' | 'photos';
+export type MemoryKind = 'note' | 'photos' | 'book';
 
-export const MEMORY_KINDS: readonly MemoryKind[] = ['note', 'photos'];
+export const MEMORY_KINDS: readonly MemoryKind[] = ['note', 'photos', 'book'];
 export const MIN_PHOTOS = 1;
 export const MAX_PHOTOS = 3;
+
+export interface MemoryBook {
+  title: string;
+  /** 书的作者；与分享者的署名（authorName）是两件事。 */
+  author: string | null;
+}
 
 export interface MemoryPrimitives {
   id: string;
   kind: MemoryKind;
   authorName: string | null;
+  /** 一句话的内容，或一本书的分享语。 */
   content: string | null;
+  book: MemoryBook | null;
   photos: Array<{
     id: string;
     position: number;
@@ -33,11 +43,12 @@ export interface MemoryPrimitives {
 /**
  * 留念（聚合根）。
  *
- * 两种形态是同一个聚合的两种构造方式：
- *   - 一句话：note 存在、photos 为空；
- *   - 摄影：photos 为 1~3 张、note 为空。
+ * 三种形态是同一个聚合的不同构造方式：
+ *   - 一句话：note 存在、photos 为空、book 为空；
+ *   - 摄影：photos 为 1~3 张、note 与 book 为空；
+ *   - 一本书：book 与分享语（content）存在、photos 为空。
  *
- * 不变量全部在构造时校验，外部无法造出「既没有句子也没有照片」的留念。
+ * 不变量全部在构造时校验，外部无法造出「既没有句子也没有照片也没有书」的留念。
  */
 export class Memory {
   private constructor(
@@ -46,6 +57,8 @@ export class Memory {
     readonly author: Author,
     private readonly note: NoteContent | null,
     private readonly photoList: readonly Photo[],
+    private readonly bookInfo: Book | null,
+    private readonly bookShare: BookShare | null,
     readonly createdAt: Date,
   ) {}
 
@@ -56,6 +69,8 @@ export class Memory {
       props.author,
       props.content,
       [],
+      null,
+      null,
       props.createdAt,
     );
   }
@@ -76,6 +91,26 @@ export class Memory {
       props.author,
       null,
       photos,
+      null,
+      null,
+      props.createdAt,
+    );
+  }
+
+  static createBook(props: {
+    author: Author;
+    book: Book;
+    share: BookShare;
+    createdAt: Date;
+  }): Memory {
+    return new Memory(
+      MemoryId.of(randomUUID()),
+      'book',
+      props.author,
+      null,
+      [],
+      props.book,
+      props.share,
       props.createdAt,
     );
   }
@@ -86,6 +121,7 @@ export class Memory {
     kind: MemoryKind;
     authorName: string | null;
     content: string | null;
+    book: MemoryBook | null;
     photos: readonly Photo[];
     createdAt: Date;
   }): Memory {
@@ -94,10 +130,34 @@ export class Memory {
       if (props.content === null) {
         throw new DomainError('CORRUPTED_MEMORY', '留念数据缺少内容', 'content');
       }
-      return new Memory(MemoryId.of(props.id), 'note', author, NoteContent.of(props.content), [], props.createdAt);
+      return new Memory(
+        MemoryId.of(props.id),
+        'note',
+        author,
+        NoteContent.of(props.content),
+        [],
+        null,
+        null,
+        props.createdAt,
+      );
     }
     if (props.kind === 'photos') {
       return Memory.createPhotosWithId(props.id, author, props.photos, props.createdAt);
+    }
+    if (props.kind === 'book') {
+      if (props.content === null || props.book === null) {
+        throw new DomainError('CORRUPTED_MEMORY', '一本书缺少书名或分享的话', 'book');
+      }
+      return new Memory(
+        MemoryId.of(props.id),
+        'book',
+        author,
+        null,
+        [],
+        Book.of(props.book),
+        BookShare.of(props.content),
+        props.createdAt,
+      );
     }
     throw new DomainError('CORRUPTED_MEMORY', '未知的留念类型', 'kind');
   }
@@ -111,15 +171,20 @@ export class Memory {
     if (photos.length < MIN_PHOTOS || photos.length > MAX_PHOTOS) {
       throw new DomainError('CORRUPTED_MEMORY', '留念数据中的照片数量不合法', 'photos');
     }
-    return new Memory(MemoryId.of(id), 'photos', author, null, [...photos], createdAt);
+    return new Memory(MemoryId.of(id), 'photos', author, null, [...photos], null, null, createdAt);
   }
 
+  /** 一句话的内容，或一本书的分享语。 */
   get content(): string | null {
-    return this.note?.value ?? null;
+    return this.note?.value ?? this.bookShare?.value ?? null;
   }
 
   get photos(): readonly Photo[] {
     return this.photoList;
+  }
+
+  get book(): MemoryBook | null {
+    return this.bookInfo ? { title: this.bookInfo.title, author: this.bookInfo.author } : null;
   }
 
   get authorName(): string | null {
@@ -136,6 +201,7 @@ export class Memory {
       kind: this.kind,
       authorName: this.authorName,
       content: this.content,
+      book: this.book,
       photos: this.photoList.map((photo) => ({
         id: photo.id,
         position: photo.position,

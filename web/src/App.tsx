@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { Composer, type ComposerTab } from './components/Composer';
+import { BookChannelIntro } from './components/BookChannelIntro';
+import { Composer } from './components/Composer';
 import { FilterTabs } from './components/FilterTabs';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -8,6 +9,7 @@ import { Hero } from './components/Hero';
 import { Lightbox } from './components/Lightbox';
 import { MemoryStream } from './components/MemoryStream';
 import { useMemories } from './hooks/useMemories';
+import type { ComposerTab } from './types/composer';
 import type { FilterKind, Memory, PhotoView } from './types/memory';
 
 interface LightboxState {
@@ -50,7 +52,7 @@ export default function App() {
       }
       prepend(memory);
       closeComposer();
-      setNotice('已留下。');
+      setNotice(memory.kind === 'book' ? '这本书已留下。' : '已留下。');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [closeComposer, filter, prepend],
@@ -65,11 +67,13 @@ export default function App() {
       <Header onCompose={() => openComposer('note')} />
 
       <main>
-        <Hero stats={stats} onCompose={() => openComposer('note')} />
+        <Hero stats={stats} onCompose={openComposer} />
 
         <section className="memories" aria-label="留念">
           <FilterTabs value={filter} stats={stats} onChange={setFilter} />
+          {filter === 'book' ? <BookChannelIntro onCompose={() => openComposer('book')} /> : null}
           <MemoryStream
+            kind={filter}
             items={items}
             isLoading={isLoading}
             isLoadingMore={isLoadingMore}
@@ -77,7 +81,7 @@ export default function App() {
             error={error}
             onLoadMore={() => void loadMore()}
             onRetry={reload}
-            onCompose={() => openComposer('note')}
+            onCompose={openComposer}
             onOpenPhotos={openPhotos}
           />
         </section>

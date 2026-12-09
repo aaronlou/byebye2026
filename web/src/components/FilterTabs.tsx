@@ -10,11 +10,12 @@ const TABS: Array<{ value: FilterKind; label: string; count?: (stats: MemoryStat
   { value: 'all', label: '全部', count: (stats) => stats.total },
   { value: 'note', label: '一句话', count: (stats) => stats.notes },
   { value: 'photos', label: '摄影', count: (stats) => stats.photoSets },
+  { value: 'book', label: '一本书', count: (stats) => stats.books },
 ];
 
 export function FilterTabs({ value, stats, onChange }: FilterTabsProps) {
   return (
-    <nav className="tabs" aria-label="留念形态">
+    <nav className="tabs" aria-label="留念频道">
       {TABS.map((tab) => {
         const isActive = tab.value === value;
         return (

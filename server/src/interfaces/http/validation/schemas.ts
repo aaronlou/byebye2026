@@ -9,6 +9,13 @@ export const createNoteSchema = z.object({
   authorName: z.string().max(200).nullish(),
 });
 
+export const createBookSchema = z.object({
+  title: z.string().min(1, '写下书名吧').max(4000),
+  bookAuthor: z.string().max(200).nullish(),
+  content: z.string().min(1, '写几句分享的话吧').max(4000),
+  authorName: z.string().max(200).nullish(),
+});
+
 export const listMemoriesQuerySchema = z.object({
   kind: z.string().optional(),
   cursor: z.string().optional(),
@@ -16,6 +23,7 @@ export const listMemoriesQuerySchema = z.object({
 });
 
 export type CreateNoteRequest = z.infer<typeof createNoteSchema>;
+export type CreateBookRequest = z.infer<typeof createBookSchema>;
 export type ListMemoriesQuery = z.infer<typeof listMemoriesQuerySchema>;
 
 /** multipart 表单里的字段既可能是字符串，也可能是字符串数组。 */

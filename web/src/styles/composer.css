@@ -4,7 +4,7 @@
   z-index: 50;
   display: grid;
   place-items: start center;
-  padding: clamp(1rem, 7vh, 4.5rem) 1rem;
+  padding: clamp(1rem, 5vh, 3rem) 1rem;
   overflow-y: auto;
   background: rgba(42, 39, 36, 0.3);
   backdrop-filter: blur(8px);
@@ -14,7 +14,7 @@
 
 .modal__panel {
   width: min(32rem, 100%);
-  padding: clamp(1.75rem, 5vw, 2.75rem);
+  padding: clamp(1.5rem, 4vw, 2.25rem);
   border: 1px solid var(--hairline);
   background: var(--paper-raised);
   box-shadow: 0 40px 80px -40px rgba(42, 39, 36, 0.45);
@@ -35,17 +35,18 @@
 
 .modal__tabs {
   display: flex;
-  gap: 2rem;
-  margin: 1.5rem 0 2rem;
+  flex-wrap: wrap;
+  gap: clamp(1.1rem, 3vw, 2rem);
+  margin: 1.25rem 0 1.5rem;
   border-bottom: 1px solid var(--hairline);
 }
 
 .modal__tab {
   position: relative;
   padding: 0.625rem 0.3em 0.75rem;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.875rem;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.22em;
   transition: color 0.3s;
 }
 
@@ -73,7 +74,7 @@
 
 .form {
   display: grid;
-  gap: 1.75rem;
+  gap: 1.5rem;
 }
 
 .field {
@@ -82,7 +83,7 @@
 }
 
 .field__label {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.75rem;
   letter-spacing: 0.2em;
 }
@@ -102,8 +103,8 @@
 
 .field__input::placeholder,
 .field__textarea::placeholder {
-  color: var(--ink-faint);
-  opacity: 0.85;
+  color: var(--ink-soft);
+  opacity: 0.72;
 }
 
 .field__input:focus,
@@ -128,8 +129,8 @@
 }
 
 .form__counter {
-  margin-top: -1.25rem;
-  color: var(--ink-faint);
+  margin-top: -1.1rem;
+  color: var(--ink-soft);
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-align: right;
@@ -161,7 +162,7 @@
 .author__option {
   position: relative;
   padding: 0.25rem 0;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.8125rem;
   letter-spacing: 0.26em;
   transition: color 0.3s;
@@ -169,6 +170,12 @@
 
 .author__option.is-active {
   color: var(--ink);
+}
+
+.author__option::before {
+  content: '';
+  position: absolute;
+  inset: -0.45rem -0.5rem;
 }
 
 .author__option.is-active::after {
@@ -182,7 +189,7 @@
 }
 
 .author__hint {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
 }
@@ -212,7 +219,7 @@
 
 .dropzone__hint {
   margin-top: 0.625rem;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.75rem;
   letter-spacing: 0.12em;
 }
@@ -249,4 +256,36 @@
 
 .draft__remove:hover:not(:disabled) {
   color: var(--accent);
+}
+
+
+/* ───────── 一本书表单 ───────── */
+
+.form__intro {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 0.25rem;
+}
+
+.form__intro-title {
+  font-size: 1.0625rem;
+  letter-spacing: 0.08em;
+}
+
+.form__intro-text {
+  color: var(--ink-faint);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+}
+
+.field__optional {
+  color: var(--ink-faint);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+}
+
+.field__textarea--book {
+  font-size: 1rem;
+  line-height: 1.9;
 }

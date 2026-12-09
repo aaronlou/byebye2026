@@ -1,11 +1,13 @@
 import type { Request, Response } from 'express';
 
+import type { CreateBookUseCase } from '../../../application/memory/useCases/CreateBookUseCase.js';
 import type { CreateNoteUseCase } from '../../../application/memory/useCases/CreateNoteUseCase.js';
 import type { CreatePhotoMemoryUseCase } from '../../../application/memory/useCases/CreatePhotoMemoryUseCase.js';
 import type { ListMemoriesUseCase } from '../../../application/memory/useCases/ListMemoriesUseCase.js';
 import type { UploadedImage } from '../../../application/memory/ports/ImageProcessor.js';
 import { DomainError } from '../../../shared/domain/DomainError.js';
 import {
+  createBookSchema,
   createNoteSchema,
   listMemoriesQuerySchema,
   toOptionalString,
@@ -19,6 +21,7 @@ import {
 export class MemoryController {
   constructor(
     private readonly createNoteUseCase: CreateNoteUseCase,
+    private readonly createBookUseCase: CreateBookUseCase,
     private readonly createPhotoMemoryUseCase: CreatePhotoMemoryUseCase,
     private readonly listMemoriesUseCase: ListMemoriesUseCase,
   ) {}
@@ -31,6 +34,17 @@ export class MemoryController {
   createNote = (req: Request, res: Response): void => {
     const body = createNoteSchema.parse(req.body);
     const memory = this.createNoteUseCase.execute(body);
+    res.status(201).json({ memory });
+  };
+
+  createBook = (req: Request, res: Response): void => {
+    const body = createBookSchema.parse(req.body);
+    const memory = this.createBookUseCase.execute({
+      title: body.title,
+      bookAuthor: body.bookAuthor,
+      content: body.content,
+      authorName: body.authorName,
+    });
     res.status(201).json({ memory });
   };
 

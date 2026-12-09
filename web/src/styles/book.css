@@ -1,0 +1,163 @@
+/* ───────── 一本书频道 ───────── */
+
+.channel {
+  padding: clamp(2.5rem, 7vh, 4rem) 0 clamp(0.5rem, 2vh, 1rem);
+  text-align: center;
+  animation: rise 0.8s var(--ease-out) both;
+}
+
+.channel__eyebrow {
+  color: var(--accent);
+  font-size: 0.6875rem;
+  letter-spacing: 0.48em;
+  text-indent: 0.48em;
+}
+
+.channel__title {
+  margin-top: 0.9rem;
+  font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.channel__text {
+  max-width: 34rem;
+  margin: 0.9rem auto 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.9;
+  letter-spacing: 0.06em;
+  text-wrap: balance;
+}
+
+.channel__cta {
+  margin-top: 1.25rem;
+}
+
+/* ───────── 藏书票式的书卡 ───────── */
+
+.entry--book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.book-card {
+  position: relative;
+  width: min(100%, 36rem);
+  padding: clamp(1.75rem, 4.5vw, 2.75rem) clamp(1.5rem, 4.5vw, 2.75rem);
+  padding-left: clamp(2rem, 5vw, 3.25rem);
+  border: 1px solid var(--hairline);
+  background: linear-gradient(135deg, #fcfaf5 0%, #f4efe5 100%);
+  box-shadow:
+    2px 2px 0 rgba(246, 242, 234, 0.95),
+    3px 3px 0 rgba(42, 39, 36, 0.08),
+    0 30px 60px -50px rgba(42, 39, 36, 0.7);
+}
+
+/* 书脊 */
+.book-card__spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(0.35rem, 1vw, 0.5rem);
+  background: linear-gradient(180deg, var(--accent), rgba(180, 99, 74, 0.4));
+  opacity: 0.8;
+}
+
+.book-card__spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(42, 39, 36, 0.22), transparent 75%);
+}
+
+/* 藏书票的内框 */
+.book-card::after {
+  content: '';
+  position: absolute;
+  inset: 0.6rem;
+  border: 1px solid var(--hairline);
+  pointer-events: none;
+}
+
+.book-card__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.book-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink-soft);
+}
+
+.book-card__icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+}
+
+.book-card__kicker {
+  font-size: 0.6875rem;
+  letter-spacing: 0.32em;
+}
+
+.book-card__title {
+  margin-top: 1.3rem;
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.book-card__author {
+  margin-top: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  letter-spacing: 0.14em;
+}
+
+.book-card__rule {
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  margin: clamp(1.15rem, 3vw, 1.5rem) 0;
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+.book-card__quote {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: clamp(0.9375rem, 1.8vw, 1.0625rem);
+  line-height: 2;
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+
+.book-card__quote::before {
+  content: '「';
+  color: var(--accent);
+}
+
+.book-card__quote::after {
+  content: '」';
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .book-card {
+    padding-right: 1.35rem;
+    padding-left: 1.85rem;
+  }
+
+  .book-card::after {
+    inset: 0.45rem;
+  }
+}

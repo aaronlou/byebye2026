@@ -5,6 +5,8 @@ export interface MemoryRow {
   kind: MemoryKind;
   author_name: string | null;
   content: string | null;
+  book_title: string | null;
+  book_author: string | null;
   created_at: string;
 }
 

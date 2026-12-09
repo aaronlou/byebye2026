@@ -28,6 +28,29 @@ export function createNote(input: { content: string; authorName?: string }): Pro
   });
 }
 
+export function createBook(input: {
+  title: string;
+  bookAuthor?: string;
+  content: string;
+  authorName?: string;
+}): Promise<{ memory: Memory }> {
+  const body: { title: string; content: string; bookAuthor?: string; authorName?: string } = {
+    title: input.title,
+    content: input.content,
+  };
+  if (input.bookAuthor) {
+    body.bookAuthor = input.bookAuthor;
+  }
+  if (input.authorName) {
+    body.authorName = input.authorName;
+  }
+  return requestJson<{ memory: Memory }>('/api/memories/book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
 export function createPhotoMemory(input: {
   photos: File[];
   captions: string[];

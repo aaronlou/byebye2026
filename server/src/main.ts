@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { CreateBookUseCase } from './application/memory/useCases/CreateBookUseCase.js';
 import { CreateNoteUseCase } from './application/memory/useCases/CreateNoteUseCase.js';
 import { CreatePhotoMemoryUseCase } from './application/memory/useCases/CreatePhotoMemoryUseCase.js';
 import { ListMemoriesUseCase } from './application/memory/useCases/ListMemoriesUseCase.js';
@@ -28,6 +29,7 @@ function bootstrap() {
 
   const memoryController = new MemoryController(
     new CreateNoteUseCase(repository, clock),
+    new CreateBookUseCase(repository, clock),
     new CreatePhotoMemoryUseCase(repository, imageProcessor, imageStorage, clock),
     new ListMemoriesUseCase(repository),
   );

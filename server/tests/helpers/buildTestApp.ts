@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import type { Express } from 'express';
 import request from 'supertest';
 
+import { CreateBookUseCase } from '../../src/application/memory/useCases/CreateBookUseCase.js';
 import { CreateNoteUseCase } from '../../src/application/memory/useCases/CreateNoteUseCase.js';
 import { CreatePhotoMemoryUseCase } from '../../src/application/memory/useCases/CreatePhotoMemoryUseCase.js';
 import { ListMemoriesUseCase } from '../../src/application/memory/useCases/ListMemoriesUseCase.js';
@@ -43,6 +44,7 @@ export function buildTestApp(): TestApp {
 
   const controller = new MemoryController(
     new CreateNoteUseCase(repository, clock),
+    new CreateBookUseCase(repository, clock),
     new CreatePhotoMemoryUseCase(repository, new SharpImageProcessor(), imageStorage, clock),
     new ListMemoriesUseCase(repository),
   );

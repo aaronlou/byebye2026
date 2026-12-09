@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react';
 
-import type { Memory, PhotoView } from '../types/memory';
+import type { ComposerTab } from '../types/composer';
+import type { FilterKind, Memory, PhotoView } from '../types/memory';
+import { BookEntry } from './BookEntry';
 import { NoteEntry } from './NoteEntry';
 import { PhotoEntry } from './PhotoEntry';
 
 interface MemoryStreamProps {
+  kind: FilterKind;
   items: Memory[];
   isLoading: boolean;
   isLoadingMore: boolean;
@@ -12,11 +15,19 @@ interface MemoryStreamProps {
   error: string | null;
   onLoadMore: () => void;
   onRetry: () => void;
-  onCompose: () => void;
+  onCompose: (tab: ComposerTab) => void;
   onOpenPhotos: (photos: PhotoView[], index: number) => void;
 }
 
+const EMPTY_STATES: Record<FilterKind, { message: string; action: string; tab: ComposerTab }> = {
+  all: { message: '这里还空着。', action: '写下第一句话', tab: 'note' },
+  note: { message: '还没有人留下一句话。', action: '写下第一句话', tab: 'note' },
+  photos: { message: '还没有人分享照片。', action: '分享第一组照片', tab: 'photos' },
+  book: { message: '这里还没有书。', action: '分享第一本书', tab: 'book' },
+};
+
 export function MemoryStream({
+  kind,
   items,
   isLoading,
   isLoadingMore,
@@ -67,11 +78,12 @@ export function MemoryStream({
   }
 
   if (items.length === 0) {
+    const empty = EMPTY_STATES[kind];
     return (
       <div className="stream__status">
-        <p>这里还空着。</p>
-        <button className="text-button" type="button" onClick={onCompose}>
-          成为第一个写下的人
+        <p>{empty.message}</p>
+        <button className="text-button" type="button" onClick={() => onCompose(empty.tab)}>
+          {empty.action}
         </button>
       </div>
     );
@@ -82,8 +94,10 @@ export function MemoryStream({
       {items.map((memory) =>
         memory.kind === 'note' ? (
           <NoteEntry key={memory.id} memory={memory} />
-        ) : (
+        ) : memory.kind === 'photos' ? (
           <PhotoEntry key={memory.id} memory={memory} onOpen={onOpenPhotos} />
+        ) : (
+          <BookEntry key={memory.id} memory={memory} />
         ),
       )}
 

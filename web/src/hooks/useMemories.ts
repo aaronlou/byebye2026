@@ -113,6 +113,7 @@ export function useMemories(kind: FilterKind) {
             total: previous.stats.total + 1,
             notes: previous.stats.notes + (memory.kind === 'note' ? 1 : 0),
             photoSets: previous.stats.photoSets + (memory.kind === 'photos' ? 1 : 0),
+            books: previous.stats.books + (memory.kind === 'book' ? 1 : 0),
           }
         : null,
     }));

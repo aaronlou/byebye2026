@@ -8,6 +8,7 @@ import path from 'node:path';
 
 import sharp from 'sharp';
 
+import { CreateBookUseCase } from '../src/application/memory/useCases/CreateBookUseCase.js';
 import { CreateNoteUseCase } from '../src/application/memory/useCases/CreateNoteUseCase.js';
 import { CreatePhotoMemoryUseCase } from '../src/application/memory/useCases/CreatePhotoMemoryUseCase.js';
 import { loadEnv } from '../src/infrastructure/config/env.js';
@@ -23,6 +24,31 @@ const NOTES: Array<{ content: string; authorName?: string }> = [
   { content: '谢谢那个在雨里替我撑伞的人。' },
   { content: '再见啦，2026。我会记得你。' },
   { content: '去了很远的地方，也回到了最想回的地方。', authorName: '小满' },
+];
+
+const BOOKS: Array<{
+  title: string;
+  bookAuthor: string;
+  content: string;
+  authorName?: string;
+}> = [
+  {
+    title: '百年孤独',
+    bookAuthor: '加西亚·马尔克斯',
+    content: '读完之后，好像能听懂雨声了。孤独不是身边没有人，而是没有人真正看见你。',
+    authorName: '林夕',
+  },
+  {
+    title: '克拉拉与太阳',
+    bookAuthor: '石黑一雄',
+    content: '一个机器孩子眼里的爱，比很多人都更接近爱本身。合上书之后，我看了很久窗外。',
+    authorName: '小满',
+  },
+  {
+    title: '我与地坛',
+    bookAuthor: '史铁生',
+    content: '他把轮椅停在园子里，也把日子重新过了一遍。读它的时候，我不再急着赶路。',
+  },
 ];
 
 const PHOTO_SETS: Array<{ authorName?: string; photos: Array<{ caption: string; svg: string }> }> = [
@@ -100,14 +126,20 @@ async function main() {
   const database = openDatabase(path.join(env.DATA_DIR, 'byebye2026.sqlite'));
   const repository = new SqliteMemoryRepository(database);
 
-  if (repository.countByKind().total > 0 && !force) {
-    console.log('数据库中已有留念，跳过。需要重复写入请使用：npm run seed -- --force');
+  const stats = repository.countByKind();
+  const shouldWriteNotes = force || stats.notes === 0;
+  const shouldWritePhotos = force || stats.photoSets === 0;
+  const shouldWriteBooks = force || stats.books === 0;
+
+  if (!shouldWriteNotes && !shouldWritePhotos && !shouldWriteBooks) {
+    console.log('数据库里三种留念都已经有了，跳过。需要重复写入请使用：npm run seed -- --force');
     database.close();
     return;
   }
 
   const clock = new SystemClock();
   const createNote = new CreateNoteUseCase(repository, clock);
+  const createBook = new CreateBookUseCase(repository, clock);
   const createPhotos = new CreatePhotoMemoryUseCase(
     repository,
     new SharpImageProcessor(),
@@ -115,25 +147,42 @@ async function main() {
     clock,
   );
 
-  for (const note of NOTES) {
-    createNote.execute(note);
+  let noteCount = 0;
+  let photoCount = 0;
+  let bookCount = 0;
+
+  if (shouldWriteNotes) {
+    for (const note of NOTES) {
+      createNote.execute(note);
+    }
+    noteCount = NOTES.length;
   }
 
-  for (const set of PHOTO_SETS) {
-    const photos = await Promise.all(
-      set.photos.map(async (photo) => ({
-        caption: photo.caption,
-        file: {
-          originalName: 'seed.svg',
-          mimeType: 'image/png',
-          buffer: await sharp(Buffer.from(photo.svg)).png().toBuffer(),
-        },
-      })),
-    );
-    await createPhotos.execute({ authorName: set.authorName, photos });
+  if (shouldWriteBooks) {
+    for (const book of BOOKS) {
+      createBook.execute(book);
+    }
+    bookCount = BOOKS.length;
   }
 
-  console.log(`已写入 ${NOTES.length} 句话、${PHOTO_SETS.length} 组摄影。`);
+  if (shouldWritePhotos) {
+    for (const set of PHOTO_SETS) {
+      const photos = await Promise.all(
+        set.photos.map(async (photo) => ({
+          caption: photo.caption,
+          file: {
+            originalName: 'seed.svg',
+            mimeType: 'image/png',
+            buffer: await sharp(Buffer.from(photo.svg)).png().toBuffer(),
+          },
+        })),
+      );
+      await createPhotos.execute({ authorName: set.authorName, photos });
+    }
+    photoCount = PHOTO_SETS.length;
+  }
+
+  console.log(`已写入 ${noteCount} 句话、${photoCount} 组摄影、${bookCount} 本书。`);
   database.close();
 }
 

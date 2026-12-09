@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { createNote, createPhotoMemory } from '../api/memories';
+import { createBook, createNote, createPhotoMemory } from '../api/memories';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
+import type { ComposerTab } from '../types/composer';
 import type { Memory } from '../types/memory';
+import { BookForm } from './BookForm';
 import { NoteForm } from './NoteForm';
 import { PhotoForm } from './PhotoForm';
-
-export type ComposerTab = 'note' | 'photos';
 
 interface ComposerProps {
   isOpen: boolean;
@@ -19,9 +19,10 @@ interface ComposerProps {
 const TABS: Array<{ value: ComposerTab; label: string }> = [
   { value: 'note', label: '一句话' },
   { value: 'photos', label: '摄影' },
+  { value: 'book', label: '一本书' },
 ];
 
-/** 发布弹层：两种形态共用一个容器，各自的表单互不干扰。 */
+/** 发布弹层：三种形态共用一个容器，各自的表单互不干扰。 */
 export function Composer({ isOpen, initialTab, onClose, onPublished }: ComposerProps) {
   const [tab, setTab] = useState<ComposerTab>(initialTab);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -118,12 +119,19 @@ export function Composer({ isOpen, initialTab, onClose, onPublished }: ComposerP
               error={error}
               onSubmit={(input) => void submit(() => createNote(input))}
             />
-          ) : (
+          ) : tab === 'photos' ? (
             <PhotoForm
               key="photos"
               isSubmitting={isSubmitting}
               error={error}
               onSubmit={(input) => void submit(() => createPhotoMemory(input))}
+            />
+          ) : (
+            <BookForm
+              key="book"
+              isSubmitting={isSubmitting}
+              error={error}
+              onSubmit={(input) => void submit(() => createBook(input))}
             />
           )}
         </div>

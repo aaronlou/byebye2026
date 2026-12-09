@@ -19,12 +19,14 @@ export class SqliteMemoryRepository implements MemoryRepository {
   save(memory: Memory): void {
     const primitives = memory.toPrimitives();
     const insertMemory = this.database.prepare(`
-      INSERT INTO memories (id, kind, author_name, content, created_at)
-      VALUES (@id, @kind, @authorName, @content, @createdAt)
+      INSERT INTO memories (id, kind, author_name, content, book_title, book_author, created_at)
+      VALUES (@id, @kind, @authorName, @content, @bookTitle, @bookAuthor, @createdAt)
       ON CONFLICT (id) DO UPDATE SET
         kind = excluded.kind,
         author_name = excluded.author_name,
-        content = excluded.content
+        content = excluded.content,
+        book_title = excluded.book_title,
+        book_author = excluded.book_author
     `);
     const deletePhotos = this.database.prepare('DELETE FROM photos WHERE memory_id = ?');
     const insertPhoto = this.database.prepare(`
@@ -38,6 +40,8 @@ export class SqliteMemoryRepository implements MemoryRepository {
         kind: primitives.kind,
         authorName: primitives.authorName,
         content: primitives.content,
+        bookTitle: primitives.book?.title ?? null,
+        bookAuthor: primitives.book?.author ?? null,
         createdAt: primitives.createdAt,
       });
       deletePhotos.run(primitives.id);
@@ -50,7 +54,7 @@ export class SqliteMemoryRepository implements MemoryRepository {
 
   findById(id: MemoryId): Memory | null {
     const row = this.database
-      .prepare('SELECT id, kind, author_name, content, created_at FROM memories WHERE id = ?')
+      .prepare('SELECT id, kind, author_name, content, book_title, book_author, created_at FROM memories WHERE id = ?')
       .get(id.value) as MemoryRow | undefined;
     if (!row) {
       return null;
@@ -75,7 +79,7 @@ export class SqliteMemoryRepository implements MemoryRepository {
     // 多取一条，用来判断是否还有下一页。
     const rows = this.database
       .prepare(
-        `SELECT id, kind, author_name, content, created_at
+        `SELECT id, kind, author_name, content, book_title, book_author, created_at
          FROM memories ${where}
          ORDER BY created_at DESC, id DESC
          LIMIT ?`,
@@ -98,13 +102,15 @@ export class SqliteMemoryRepository implements MemoryRepository {
       .prepare('SELECT kind, COUNT(*) AS count FROM memories GROUP BY kind')
       .all() as Array<{ kind: MemoryKind; count: number }>;
 
-    const stats: MemoryStats = { total: 0, notes: 0, photoSets: 0 };
+    const stats: MemoryStats = { total: 0, notes: 0, photoSets: 0, books: 0 };
     for (const row of rows) {
       stats.total += row.count;
       if (row.kind === 'note') {
         stats.notes = row.count;
-      } else {
+      } else if (row.kind === 'photos') {
         stats.photoSets = row.count;
+      } else {
+        stats.books = row.count;
       }
     }
     return stats;
@@ -137,6 +143,7 @@ export class SqliteMemoryRepository implements MemoryRepository {
       kind: row.kind,
       authorName: row.author_name,
       content: row.content,
+      book: row.book_title ? { title: row.book_title, author: row.book_author } : null,
       photos: (photos.get(row.id) ?? []).map((photo) =>
         Photo.restore({
           id: photo.id,

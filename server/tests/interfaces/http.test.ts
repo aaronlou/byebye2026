@@ -111,6 +111,68 @@ describe('留念 HTTP 接口', () => {
     expect(response.body.error.code).toBe('UNSUPPORTED_IMAGE');
   });
 
+  it('匿名分享一本书', async () => {
+    const { app } = buildTestApp();
+    const response = await request(app).post('/api/memories/book').send({
+      title: '百年孤独',
+      bookAuthor: '加西亚·马尔克斯',
+      content: '读完之后，好像能听懂雨声了。',
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.memory).toMatchObject({
+      kind: 'book',
+      authorName: null,
+      content: '读完之后，好像能听懂雨声了。',
+      book: { title: '百年孤独', author: '加西亚·马尔克斯' },
+      photos: [],
+    });
+  });
+
+  it('署名分享一本书，书的作者可以留空', async () => {
+    const { app } = buildTestApp();
+    const response = await request(app).post('/api/memories/book').send({
+      title: '我与地坛',
+      content: '把日子过成自己的。',
+      authorName: '小满',
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.memory.authorName).toBe('小满');
+    expect(response.body.memory.book).toEqual({ title: '我与地坛', author: null });
+  });
+
+  it('一本书缺少书名或分享语返回 400', async () => {
+    const { app } = buildTestApp();
+
+    const missingTitle = await request(app)
+      .post('/api/memories/book')
+      .send({ title: '   ', content: '想说点什么。' });
+    expect(missingTitle.status).toBe(400);
+    expect(missingTitle.body.error.code).toBe('BOOK_TITLE_EMPTY');
+    expect(missingTitle.body.error.field).toBe('bookTitle');
+
+    const missingShare = await request(app)
+      .post('/api/memories/book')
+      .send({ title: '百年孤独' });
+    expect(missingShare.status).toBe(400);
+    expect(missingShare.body.error.code).toBe('INVALID_REQUEST');
+  });
+
+  it('列表可以只看一本书，并更新统计', async () => {
+    const { app } = buildTestApp();
+    await request(app).post('/api/memories/note').send({ content: '一句话' });
+    await request(app)
+      .post('/api/memories/book')
+      .send({ title: '百年孤独', bookAuthor: '加西亚·马尔克斯', content: '一场下了很多年的雨。' });
+
+    const booksOnly = await request(app).get('/api/memories?kind=book');
+    expect(booksOnly.status).toBe(200);
+    expect(booksOnly.body.items).toHaveLength(1);
+    expect(booksOnly.body.items[0].book.title).toBe('百年孤独');
+    expect(booksOnly.body.stats).toEqual({ total: 2, notes: 1, photoSets: 0, books: 1 });
+  });
+
   it('列表按时间倒序分页，并可按形态筛选', async () => {
     const { app } = buildTestApp();
     const image = await createTestImage(600, 400);
@@ -128,7 +190,7 @@ describe('留念 HTTP 接口', () => {
     expect(firstPage.body.items).toHaveLength(2);
     expect(firstPage.body.items[0].kind).toBe('photos');
     expect(firstPage.body.nextCursor).toBeTruthy();
-    expect(firstPage.body.stats).toEqual({ total: 4, notes: 3, photoSets: 1 });
+    expect(firstPage.body.stats).toEqual({ total: 4, notes: 3, photoSets: 1, books: 0 });
 
     const secondPage = await request(app).get(`/api/memories?limit=2&cursor=${firstPage.body.nextCursor}`);
     expect(secondPage.body.items.map((item: { content: string }) => item.content)).toEqual(['第二句', '第一句']);

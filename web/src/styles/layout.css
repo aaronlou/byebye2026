@@ -78,6 +78,7 @@
 }
 
 .text-button {
+  position: relative;
   padding: 0.4rem 0;
   border-bottom: 1px solid transparent;
   color: var(--ink-soft);
@@ -87,6 +88,13 @@
     color 0.3s,
     border-color 0.3s,
     opacity 0.3s;
+}
+
+/* 不改变排版，只把可点区域向四周扩大一点 */
+.text-button::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.35rem;
 }
 
 .text-button:hover:not(:disabled) {
@@ -102,12 +110,12 @@
   color: var(--ink-faint);
 }
 
-/* ───────── 序言 ───────── */
+/* ───────── 序言：2026 结束倒计时 ───────── */
 
 .hero {
   max-width: var(--container);
   margin: 0 auto;
-  padding: clamp(4rem, 14vh, 8.5rem) var(--gutter) clamp(3rem, 8vh, 5rem);
+  padding: clamp(2.5rem, 7vh, 5rem) var(--gutter) clamp(2.5rem, 6vh, 4rem);
   text-align: center;
 }
 
@@ -115,58 +123,58 @@
   animation: rise 1s var(--ease-out) both;
 }
 
-.hero > *:nth-child(2) {
-  animation-delay: 0.12s;
-}
-
-.hero > *:nth-child(3) {
-  animation-delay: 0.24s;
-}
-
-.hero > *:nth-child(4) {
-  animation-delay: 0.36s;
-}
-
-.hero > *:nth-child(5) {
-  animation-delay: 0.48s;
-}
-
-.hero__label {
-  color: var(--ink-faint);
+.hero__eyebrow {
+  color: var(--ink-soft);
   font-size: 0.75rem;
   letter-spacing: 0.6em;
   text-indent: 0.6em;
+  animation-delay: 0.04s;
 }
 
-.hero__year {
-  margin: 0.26em 0 0.2em;
-  font-size: clamp(5rem, 18vw, 10.5rem);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  font-variant-numeric: lining-nums tabular-nums;
+.clock {
+  animation-delay: 0.1s;
 }
 
 .hero__line {
+  margin-top: clamp(1.75rem, 4vh, 2.5rem);
   color: var(--ink-soft);
   font-size: clamp(1rem, 2.4vw, 1.25rem);
   letter-spacing: 0.22em;
   text-indent: 0.22em;
+  animation-delay: 0.2s;
+}
+
+.hero__channels {
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  animation-delay: 0.26s;
 }
 
 .hero__actions {
-  margin-top: clamp(2.25rem, 6vh, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: clamp(2rem, 5vh, 3rem);
+  animation-delay: 0.34s;
+}
+
+.hero__secondary {
+  color: var(--ink-soft);
 }
 
 .hero__stats {
-  margin-top: clamp(1.75rem, 5vh, 2.75rem);
-  color: var(--ink-faint);
+  margin-top: clamp(1.5rem, 4vh, 2.25rem);
+  color: var(--ink-soft);
   font-size: 0.75rem;
   letter-spacing: 0.24em;
+  animation-delay: 0.42s;
 }
 
 .hero__stats strong {
-  color: var(--ink-soft);
+  color: var(--ink);
   font-weight: 400;
 }
 
@@ -181,7 +189,8 @@
 .tabs {
   display: flex;
   justify-content: center;
-  gap: clamp(1.5rem, 5vw, 3.5rem);
+  flex-wrap: wrap;
+  gap: clamp(1rem, 3.5vw, 2.75rem);
   padding: 1.125rem 0;
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
@@ -192,10 +201,10 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.6em;
-  padding: 0.5rem 0.3em;
-  color: var(--ink-faint);
+  padding: 0.65rem 0.3em;
+  color: var(--ink-soft);
   font-size: 0.8125rem;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.24em;
   transition: color 0.3s;
 }
 
@@ -224,7 +233,7 @@
 }
 
 .tabs__count {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
@@ -238,7 +247,7 @@
   align-items: center;
   gap: 1rem;
   padding: 4.5rem 0;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.875rem;
   letter-spacing: 0.2em;
   text-align: center;
@@ -273,7 +282,7 @@
 
 .site-footer {
   padding: clamp(4rem, 10vh, 7rem) var(--gutter) clamp(3rem, 8vh, 4.5rem);
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   text-align: center;
 }
 
@@ -322,4 +331,20 @@
 .notice.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+
+@media (max-width: 360px) {
+  .tabs {
+    gap: 0.75rem;
+  }
+
+  .tabs__tab {
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+  }
+
+  .tabs__count {
+    font-size: 0.625rem;
+  }
 }

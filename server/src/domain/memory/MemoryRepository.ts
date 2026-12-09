@@ -20,6 +20,7 @@ export interface MemoryStats {
   total: number;
   notes: number;
   photoSets: number;
+  books: number;
 }
 
 /**

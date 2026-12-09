@@ -5,7 +5,9 @@ export interface MemoryView {
   id: string;
   kind: MemoryKind;
   authorName: string | null;
+  /** 一句话的内容，或一本书的分享语。 */
   content: string | null;
+  book: { title: string; author: string | null } | null;
   photos: Array<{
     id: string;
     url: string;
@@ -24,6 +26,7 @@ export function toMemoryView(memory: Memory): MemoryView {
     kind: primitives.kind,
     authorName: primitives.authorName,
     content: primitives.content,
+    book: primitives.book,
     photos: primitives.photos.map(({ id, url, width, height, placeholderColor, caption }) => ({
       id,
       url,

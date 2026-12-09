@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { Author } from '../../src/domain/memory/Author.js';
+import { Book } from '../../src/domain/memory/Book.js';
+import { BookShare } from '../../src/domain/memory/BookShare.js';
 import { ImageAsset } from '../../src/domain/memory/ImageAsset.js';
 import { Memory } from '../../src/domain/memory/Memory.js';
 import { NoteContent } from '../../src/domain/memory/NoteContent.js';
@@ -111,6 +113,63 @@ describe('Memory 聚合', () => {
       kind: primitives.kind,
       authorName: primitives.authorName,
       content: primitives.content,
+      book: primitives.book,
+      photos: [],
+      createdAt: new Date(primitives.createdAt),
+    });
+
+    expect(restored.toPrimitives()).toEqual(primitives);
+  });
+});
+
+
+describe('一本书', () => {
+  it('书名必填，书的作者可以留空', () => {
+    const book = Book.of({ title: '  百年孤独  ' });
+    expect(book.title).toBe('百年孤独');
+    expect(book.author).toBeNull();
+    expect(() => Book.of({ title: '   ' })).toThrowError(DomainError);
+  });
+
+  it('书名与书的作者都有长度上限', () => {
+    expect(() => Book.of({ title: '书'.repeat(61) })).toThrowError(DomainError);
+    expect(() => Book.of({ title: '百年孤独', author: '人'.repeat(41) })).toThrowError(DomainError);
+  });
+
+  it('分享语必填', () => {
+    expect(() => BookShare.of('   ')).toThrowError(DomainError);
+    expect(BookShare.of('  读了很多遍。  ').value).toBe('读了很多遍。');
+  });
+
+  it('聚合同时保留书名、书的作者与分享语', () => {
+    const memory = Memory.createBook({
+      author: Author.of('小满'),
+      book: Book.of({ title: '克拉拉与太阳', author: '石黑一雄' }),
+      share: BookShare.of('原来爱也可以是一种信仰。'),
+      createdAt: now,
+    });
+
+    expect(memory.kind).toBe('book');
+    expect(memory.authorName).toBe('小满');
+    expect(memory.book).toEqual({ title: '克拉拉与太阳', author: '石黑一雄' });
+    expect(memory.content).toBe('原来爱也可以是一种信仰。');
+    expect(memory.photos).toHaveLength(0);
+  });
+
+  it('restore 保持一本书的内容', () => {
+    const primitives = Memory.createBook({
+      author: Author.anonymous(),
+      book: Book.of({ title: '我与地坛' }),
+      share: BookShare.of('把日子过成自己的。'),
+      createdAt: now,
+    }).toPrimitives();
+
+    const restored = Memory.restore({
+      id: primitives.id,
+      kind: primitives.kind,
+      authorName: primitives.authorName,
+      content: primitives.content,
+      book: primitives.book,
       photos: [],
       createdAt: new Date(primitives.createdAt),
     });

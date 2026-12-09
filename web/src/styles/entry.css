@@ -10,7 +10,7 @@
   justify-content: center;
   gap: 0.75em;
   margin-top: clamp(1.5rem, 4vh, 2.25rem);
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 0.75rem;
   letter-spacing: 0.22em;
 }

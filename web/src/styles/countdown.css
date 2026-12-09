@@ -1,0 +1,185 @@
+/* ───────── 复古翻牌钟 ───────── */
+
+.clock {
+  position: relative;
+  width: min(100%, 44rem);
+  margin: clamp(1.6rem, 4.5vh, 2.5rem) auto clamp(1.5rem, 4vh, 2.25rem);
+  padding: clamp(0.9rem, 2.4vw, 1.4rem) clamp(0.9rem, 2.6vw, 1.6rem) clamp(0.85rem, 2vw, 1.15rem);
+  border: 1px solid var(--hairline-strong);
+  background: linear-gradient(180deg, rgba(251, 249, 244, 0.94), rgba(242, 237, 228, 0.7));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(42, 39, 36, 0.05),
+    0 34px 70px -60px rgba(42, 39, 36, 0.85);
+}
+
+/* 表盘内侧的第二道细线 */
+.clock::before {
+  content: '';
+  position: absolute;
+  inset: 0.38rem;
+  border: 1px solid var(--hairline);
+  pointer-events: none;
+}
+
+/* 60 格刻度：像老式钟表的分钟轨，当前秒所在的一格会亮起 */
+.clock__ticks {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 0.7rem;
+  margin-bottom: clamp(0.75rem, 2vw, 1.1rem);
+  padding: 0 clamp(0.1rem, 0.6vw, 0.35rem);
+}
+
+.clock__tick {
+  width: 1px;
+  height: 0.3rem;
+  background: var(--hairline-strong);
+  transform: scaleY(0.6);
+  transform-origin: center;
+  transition:
+    transform 0.3s var(--ease-out),
+    background-color 0.3s,
+    opacity 0.3s;
+}
+
+.clock__tick:nth-child(5n + 1) {
+  background: var(--ink-faint);
+  opacity: 0.5;
+  transform: scaleY(1);
+}
+
+.clock__tick.is-now {
+  background: var(--accent);
+  opacity: 1;
+  transform: scaleY(1.7);
+}
+
+.clock__units {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1.6vw, 1.1rem);
+}
+
+.clock__unit {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.45rem, 1.2vw, 0.7rem);
+  min-width: 0;
+}
+
+/* 翻牌：一块有上下两半、接缝与铰链的旧卡片 */
+.clock__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(0.55rem, 1.8vw, 1.05rem) clamp(0.15rem, 0.8vw, 0.6rem);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 2px;
+  perspective: 30rem;
+  background: linear-gradient(
+    180deg,
+    #fdfbf7 0%,
+    #f6f1e8 49.2%,
+    #e9e2d5 50.8%,
+    #f6f1e8 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(42, 39, 36, 0.06),
+    0 14px 26px -24px rgba(42, 39, 36, 0.9);
+}
+
+.clock__card::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(42, 39, 36, 0.15);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* 接缝两端的铰链小点 */
+.clock__card::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 2px);
+  right: -2px;
+  left: -2px;
+  height: 4px;
+  background:
+    radial-gradient(circle at 2px 50%, var(--ink-faint) 1.1px, transparent 1.6px),
+    radial-gradient(circle at calc(100% - 2px) 50%, var(--ink-faint) 1.1px, transparent 1.6px);
+  background-repeat: no-repeat;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.clock__digit {
+  display: inline-block;
+  color: var(--ink);
+  font-size: clamp(2rem, 7.4vw, 4.9rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  animation: digit-flip 0.34s var(--ease-out) both;
+}
+
+.clock__card[data-digits='3'] .clock__digit {
+  font-size: clamp(1.6rem, 5.6vw, 3.8rem);
+}
+
+.clock__label {
+  color: var(--ink-soft);
+  font-size: clamp(0.6875rem, 1.6vw, 0.75rem);
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+}
+
+.clock.is-over .clock__digit {
+  color: var(--ink-faint);
+  animation: none;
+}
+
+.clock.is-over .clock__tick {
+  opacity: 0.3;
+}
+
+@keyframes digit-flip {
+  from {
+    opacity: 0.55;
+    transform: rotateX(-48deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+}
+
+@media (max-width: 420px) {
+  .clock {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .clock__ticks {
+    margin-bottom: 0.65rem;
+  }
+
+  .clock__label {
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
+  }
+}
