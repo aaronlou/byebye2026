@@ -1,0 +1,21 @@
+import type { MemoryKind } from '../../../domain/memory/Memory.js';
+
+export interface MemoryRow {
+  id: string;
+  kind: MemoryKind;
+  author_name: string | null;
+  content: string | null;
+  created_at: string;
+}
+
+export interface PhotoRow {
+  id: string;
+  memory_id: string;
+  position: number;
+  url: string;
+  width: number;
+  height: number;
+  placeholder_color: string;
+  size_bytes: number;
+  caption: string;
+}

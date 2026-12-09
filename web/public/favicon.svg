@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#f6f2ea" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#2a2724" stroke-opacity="0.14" />
+  <text
+    x="32"
+    y="40"
+    text-anchor="middle"
+    font-family="Iowan Old Style, Palatino, Georgia, serif"
+    font-size="24"
+    fill="#2a2724"
+    letter-spacing="1"
+  >26</text>
+  <circle cx="32" cy="49" r="1.8" fill="#b4634a" />
+</svg>

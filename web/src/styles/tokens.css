@@ -1,0 +1,22 @@
+:root {
+  /* 纸与墨：整个页面只用这一组颜色 */
+  --paper: #f6f2ea;
+  --paper-raised: #fbf9f4;
+  --ink: #2a2724;
+  --ink-soft: #6e675f;
+  --ink-faint: #a69e93;
+  --hairline: rgba(42, 39, 36, 0.12);
+  --hairline-strong: rgba(42, 39, 36, 0.24);
+  /* 唯一的一点暖色，只用在很小的记号上 */
+  --accent: #b4634a;
+
+  /* 拉丁字形取自 Iowan / Palatino，中文落到宋体，全站保持同一种声音 */
+  --font-serif:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Songti SC', 'Noto Serif CJK SC',
+    'Source Han Serif SC', STSong, SimSun, Georgia, serif;
+
+  --container: 56rem;
+  --gutter: clamp(1.5rem, 5vw, 3rem);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
