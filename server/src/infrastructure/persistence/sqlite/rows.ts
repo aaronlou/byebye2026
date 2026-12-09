@@ -17,6 +17,10 @@ export interface PhotoRow {
   url: string;
   width: number;
   height: number;
+  preview_url: string | null;
+  preview_width: number | null;
+  preview_height: number | null;
+  preview_size_bytes: number | null;
   placeholder_color: string;
   size_bytes: number;
   caption: string;

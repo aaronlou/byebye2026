@@ -13,6 +13,10 @@ export interface MemoryView {
     url: string;
     width: number;
     height: number;
+    /** 列表用的压缩预览图；灯箱仍使用 url。 */
+    previewUrl: string;
+    previewWidth: number;
+    previewHeight: number;
     placeholderColor: string;
     caption: string;
   }>;
@@ -27,14 +31,19 @@ export function toMemoryView(memory: Memory): MemoryView {
     authorName: primitives.authorName,
     content: primitives.content,
     book: primitives.book,
-    photos: primitives.photos.map(({ id, url, width, height, placeholderColor, caption }) => ({
-      id,
-      url,
-      width,
-      height,
-      placeholderColor,
-      caption,
-    })),
+    photos: primitives.photos.map(
+      ({ id, url, width, height, previewUrl, previewWidth, previewHeight, placeholderColor, caption }) => ({
+        id,
+        url,
+        width,
+        height,
+        previewUrl,
+        previewWidth,
+        previewHeight,
+        placeholderColor,
+        caption,
+      }),
+    ),
     createdAt: primitives.createdAt,
   };
 }

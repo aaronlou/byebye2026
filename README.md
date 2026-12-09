@@ -36,6 +36,7 @@ docker-compose.yml    单容器 + 数据卷
 
 - 一句话 1~200 字，署名最多 24 字；
 - 摄影 1~3 张，每张必须有介绍（最多 80 字），图片单张不超过 12 MB，仅支持 JPG / PNG / WebP / AVIF；
+- 每张摄影会生成两级 WebP：列表预览（长边 1200px、质量 72）与灯箱高清（长边 3000px、质量 86）。列表只请求预览图，高清图仅在打开灯箱时加载；原始上传文件不会直接暴露，也会去掉 EXIF 元数据；
 - 一本书：书名 1~60 字，书的作者最多 40 字（可不填），分享的话 1~200 字；分享者自己的署名仍可匿名或填写。
 
 ## 本地开发
@@ -106,10 +107,11 @@ npm start               # 以生产模式启动：后端同时托管前端产物
 
 ## 数据迁移
 
-SQLite 使用 `PRAGMA user_version` 记录结构版本。打开旧数据库时会自动升级到版本 2：
+SQLite 使用 `PRAGMA user_version` 记录结构版本。打开旧数据库时会自动升级到版本 3：
 
-- 放宽 `memories.kind` 的检查，允许 `book`；
-- 新增 `book_title` / `book_author` 字段；
+- 版本 2：放宽 `memories.kind` 的检查，允许 `book`；新增 `book_title` / `book_author` 字段；
+- 版本 3：为 `photos` 增加 `preview_url` / `preview_width` / `preview_height` / `preview_size_bytes`；
+- 旧摄影数据没有预览图时，会自动把预览地址回退为高清图地址，不会出现 404；
 - 重建 `memories` 表期间保留原有留念、摄影与图片引用，并通过 `foreign_key_check` 校验。
 
 旧的一句话与摄影数据无需手动处理。

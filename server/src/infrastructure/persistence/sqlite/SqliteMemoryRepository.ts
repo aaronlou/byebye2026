@@ -30,8 +30,16 @@ export class SqliteMemoryRepository implements MemoryRepository {
     `);
     const deletePhotos = this.database.prepare('DELETE FROM photos WHERE memory_id = ?');
     const insertPhoto = this.database.prepare(`
-      INSERT INTO photos (id, memory_id, position, url, width, height, placeholder_color, size_bytes, caption)
-      VALUES (@id, @memoryId, @position, @url, @width, @height, @placeholderColor, @sizeBytes, @caption)
+      INSERT INTO photos (
+        id, memory_id, position, url, width, height,
+        preview_url, preview_width, preview_height, preview_size_bytes,
+        placeholder_color, size_bytes, caption
+      )
+      VALUES (
+        @id, @memoryId, @position, @url, @width, @height,
+        @previewUrl, @previewWidth, @previewHeight, @previewSizeBytes,
+        @placeholderColor, @sizeBytes, @caption
+      )
     `);
 
     const persist = this.database.transaction(() => {
@@ -124,7 +132,9 @@ export class SqliteMemoryRepository implements MemoryRepository {
     const placeholders = memoryIds.map(() => '?').join(', ');
     const rows = this.database
       .prepare(
-        `SELECT id, memory_id, position, url, width, height, placeholder_color, size_bytes, caption
+        `SELECT id, memory_id, position, url, width, height,
+                preview_url, preview_width, preview_height, preview_size_bytes,
+                placeholder_color, size_bytes, caption
          FROM photos WHERE memory_id IN (${placeholders}) ORDER BY memory_id, position`,
       )
       .all(...memoryIds) as PhotoRow[];
@@ -144,8 +154,22 @@ export class SqliteMemoryRepository implements MemoryRepository {
       authorName: row.author_name,
       content: row.content,
       book: row.book_title ? { title: row.book_title, author: row.book_author } : null,
-      photos: (photos.get(row.id) ?? []).map((photo) =>
-        Photo.restore({
+      photos: (photos.get(row.id) ?? []).map((photo) => {
+        const preview =
+          photo.preview_url !== null &&
+          photo.preview_width !== null &&
+          photo.preview_height !== null &&
+          photo.preview_size_bytes !== null
+            ? ImageAsset.of({
+                url: photo.preview_url,
+                width: photo.preview_width,
+                height: photo.preview_height,
+                placeholderColor: photo.placeholder_color,
+                sizeBytes: photo.preview_size_bytes,
+              })
+            : undefined;
+
+        return Photo.restore({
           id: photo.id,
           position: photo.position,
           asset: ImageAsset.of({
@@ -155,9 +179,10 @@ export class SqliteMemoryRepository implements MemoryRepository {
             placeholderColor: photo.placeholder_color,
             sizeBytes: photo.size_bytes,
           }),
+          preview,
           caption: photo.caption,
-        }),
-      ),
+        });
+      }),
       createdAt: new Date(row.created_at),
     });
   }

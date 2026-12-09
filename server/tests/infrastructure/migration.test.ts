@@ -86,7 +86,7 @@ describe('SQLite 迁移', () => {
     const file = createLegacyDatabase();
     const database = openDatabase(file);
 
-    expect(database.pragma('user_version', { simple: true })).toBe(2);
+    expect(database.pragma('user_version', { simple: true })).toBe(3);
 
     const columns = (database.prepare('PRAGMA table_info(memories)').all() as Array<{ name: string }>).map(
       (column) => column.name,
@@ -106,6 +106,24 @@ describe('SQLite 迁移', () => {
       book_author: null,
     });
     expect(database.prepare('SELECT COUNT(*) AS count FROM photos').get()).toEqual({ count: 1 });
+
+    const photoColumns = (database.prepare('PRAGMA table_info(photos)').all() as Array<{ name: string }>).map(
+      (column) => column.name,
+    );
+    expect(photoColumns).toContain('preview_url');
+    expect(photoColumns).toContain('preview_size_bytes');
+
+    const photo = database
+      .prepare(
+        'SELECT preview_url, preview_width, preview_height, preview_size_bytes FROM photos WHERE id = ?',
+      )
+      .get('22222222-2222-4222-8222-222222222222') as Record<string, unknown>;
+    expect(photo).toEqual({
+      preview_url: '/uploads/a.webp',
+      preview_width: 1200,
+      preview_height: 800,
+      preview_size_bytes: 1024,
+    });
     expect(database.pragma('foreign_key_check')).toEqual([]);
 
     database
@@ -134,17 +152,25 @@ describe('SQLite 迁移', () => {
     database.close();
   });
 
-  it('全新数据库直接带上支持一本书的结构', () => {
+  it('全新数据库直接带上支持一本书与图片预览的结构', () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'byebye2026-fresh-'));
     const file = path.join(tempDir, 'fresh.sqlite');
     const database = openDatabase(file);
 
-    expect(database.pragma('user_version', { simple: true })).toBe(2);
+    expect(database.pragma('user_version', { simple: true })).toBe(3);
     const columns = (database.prepare('PRAGMA table_info(memories)').all() as Array<{ name: string }>).map(
       (column) => column.name,
     );
     expect(columns).toContain('book_title');
     expect(columns).toContain('book_author');
+
+    const photoColumns = (database.prepare('PRAGMA table_info(photos)').all() as Array<{ name: string }>).map(
+      (column) => column.name,
+    );
+    expect(photoColumns).toContain('preview_url');
+    expect(photoColumns).toContain('preview_width');
+    expect(photoColumns).toContain('preview_height');
+    expect(photoColumns).toContain('preview_size_bytes');
 
     database
       .prepare(

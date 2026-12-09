@@ -33,6 +33,10 @@ export interface MemoryPrimitives {
     url: string;
     width: number;
     height: number;
+    previewUrl: string;
+    previewWidth: number;
+    previewHeight: number;
+    previewSizeBytes: number;
     placeholderColor: string;
     sizeBytes: number;
     caption: string;
@@ -208,6 +212,10 @@ export class Memory {
         url: photo.asset.url,
         width: photo.asset.width,
         height: photo.asset.height,
+        previewUrl: photo.previewAsset.url,
+        previewWidth: photo.previewAsset.width,
+        previewHeight: photo.previewAsset.height,
+        previewSizeBytes: photo.previewAsset.sizeBytes,
         placeholderColor: photo.asset.placeholderColor,
         sizeBytes: photo.asset.sizeBytes,
         caption: photo.caption.value,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
@@ -17,6 +17,8 @@ export function Lightbox({ photos, index, onIndexChange, onClose }: LightboxProp
 
   const photo = photos[index] ?? photos[0];
   const hasMultiple = photos.length > 1;
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const isLargeLoaded = photo !== undefined && loadedUrl === photo.url;
 
   const goPrevious = useCallback(() => {
     onIndexChange((index - 1 + photos.length) % photos.length);
@@ -66,12 +68,23 @@ export function Lightbox({ photos, index, onIndexChange, onClose }: LightboxProp
         ) : null}
 
         <figure className="lightbox__figure" onClick={(event) => event.stopPropagation()}>
-          <div className="lightbox__image-wrap">
+          <div className="lightbox__image-wrap" style={{ backgroundColor: photo.placeholderColor }}>
             <img
-              className="lightbox__image"
+              className="lightbox__image lightbox__image--preview"
+              src={photo.previewUrl}
+              alt=""
+              aria-hidden="true"
+              width={photo.previewWidth}
+              height={photo.previewHeight}
+            />
+            <img
+              className={`lightbox__image lightbox__image--large${isLargeLoaded ? ' is-loaded' : ''}`}
               src={photo.url}
               alt={photo.caption}
-              style={{ backgroundColor: photo.placeholderColor }}
+              width={photo.width}
+              height={photo.height}
+              decoding="async"
+              onLoad={() => setLoadedUrl(photo.url)}
             />
           </div>
           <figcaption className="lightbox__caption">

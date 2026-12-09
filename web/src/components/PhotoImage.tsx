@@ -10,8 +10,8 @@ interface PhotoImageProps {
 }
 
 /**
- * 带占位色的图片：先用主色铺底并按原始比例占位，图片加载完成后淡入，
- * 这样页面不会因为图片尺寸未知而跳动。
+ * 列表用预览图：先用主色铺底并按比例占位，图片加载完成后淡入。
+ * 高清图只会在打开灯箱时才请求。
  */
 export function PhotoImage({ url, alt, width, height, placeholderColor, className }: PhotoImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);

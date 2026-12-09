@@ -20,10 +20,10 @@ export function PhotoEntry({ memory, onOpen }: PhotoEntryProps) {
               onClick={() => onOpen(memory.photos, index)}
             >
               <PhotoImage
-                url={photo.url}
+                url={photo.previewUrl}
                 alt={photo.caption}
-                width={photo.width}
-                height={photo.height}
+                width={photo.previewWidth}
+                height={photo.previewHeight}
                 placeholderColor={photo.placeholderColor}
               />
               <span className="photo__open" aria-hidden="true">

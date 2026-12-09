@@ -60,12 +60,18 @@ describe('留念 HTTP 接口', () => {
     expect(response.body.memory.photos).toHaveLength(2);
     expect(response.body.memory.photos[0].caption).toBe('海边的清晨');
     expect(response.body.memory.photos[0].url).toMatch(/^\/uploads\/.+\.webp$/);
+    expect(response.body.memory.photos[0].previewUrl).toMatch(/^\/uploads\/.+-preview\.webp$/);
+    expect(response.body.memory.photos[0].previewUrl).not.toBe(response.body.memory.photos[0].url);
+    expect(response.body.memory.photos[0].previewWidth).toBeLessThanOrEqual(1200);
+    expect(response.body.memory.photos[0].previewHeight).toBeLessThanOrEqual(1200);
     expect(response.body.memory.photos[0].placeholderColor).toMatch(/^#[0-9a-f]{6}$/);
 
-    // 图片可以正常访问
-    const imageResponse = await request(app).get(response.body.memory.photos[0].url);
-    expect(imageResponse.status).toBe(200);
-    expect(imageResponse.headers['content-type']).toContain('image/webp');
+    // 高清图与预览图都可以正常访问
+    for (const url of [response.body.memory.photos[0].url, response.body.memory.photos[0].previewUrl]) {
+      const imageResponse = await request(app).get(url);
+      expect(imageResponse.status).toBe(200);
+      expect(imageResponse.headers['content-type']).toContain('image/webp');
+    }
     expect(uploadsDirectory).toBeTruthy();
   });
 

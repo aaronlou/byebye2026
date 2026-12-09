@@ -3,8 +3,8 @@ import path from 'node:path';
 
 import Database from 'better-sqlite3';
 
-/** 当前数据结构版本：2 起支持「一本书」。 */
-const LATEST_SCHEMA_VERSION = 2;
+/** 当前数据结构版本：3 起为摄影作品保存「预览图 + 高清图」两级资源。 */
+const LATEST_SCHEMA_VERSION = 3;
 
 const LATEST_SCHEMA = `
 CREATE TABLE IF NOT EXISTS memories (
@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS photos (
   url              TEXT NOT NULL,
   width            INTEGER NOT NULL,
   height           INTEGER NOT NULL,
+  preview_url      TEXT,
+  preview_width    INTEGER,
+  preview_height   INTEGER,
+  preview_size_bytes INTEGER,
   placeholder_color TEXT NOT NULL,
   size_bytes       INTEGER NOT NULL,
   caption          TEXT NOT NULL,
@@ -70,9 +74,36 @@ function migrate(database: SqliteDatabase): void {
     rebuildMemoriesForBooks(database);
   }
 
+  if (tableExists(database, 'photos') && !columnExists(database, 'photos', 'preview_url')) {
+    addPhotoPreviewColumns(database);
+  }
+
   if (version < LATEST_SCHEMA_VERSION) {
     writeUserVersion(database, LATEST_SCHEMA_VERSION);
   }
+}
+
+/**
+ * 旧摄影数据只有一张图。升级时补上 preview_* 字段，并让预览图先回退到
+ * 原地址；这样历史数据仍然能正常显示，新上传的作品才会生成真正的预览图。
+ */
+function addPhotoPreviewColumns(database: SqliteDatabase): void {
+  const add = database.transaction(() => {
+    database.exec(`
+      ALTER TABLE photos ADD COLUMN preview_url TEXT;
+      ALTER TABLE photos ADD COLUMN preview_width INTEGER;
+      ALTER TABLE photos ADD COLUMN preview_height INTEGER;
+      ALTER TABLE photos ADD COLUMN preview_size_bytes INTEGER;
+
+      UPDATE photos
+         SET preview_url = url,
+             preview_width = width,
+             preview_height = height,
+             preview_size_bytes = size_bytes
+       WHERE preview_url IS NULL;
+    `);
+  });
+  add();
 }
 
 /**

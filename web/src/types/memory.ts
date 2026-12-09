@@ -10,9 +10,14 @@ export interface BookView {
 
 export interface PhotoView {
   id: string;
+  /** 灯箱用高清图。 */
   url: string;
   width: number;
   height: number;
+  /** 列表用压缩预览图。 */
+  previewUrl: string;
+  previewWidth: number;
+  previewHeight: number;
   placeholderColor: string;
   caption: string;
 }

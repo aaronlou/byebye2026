@@ -72,6 +72,41 @@ describe('Memory 聚合', () => {
     expect(memory.photos.map((item) => item.caption.value)).toEqual(['海边的清晨', '傍晚的窗']);
   });
 
+  it('摄影：列表预览图与灯箱高清图各自保留', () => {
+    const preview = ImageAsset.of({
+      url: '/uploads/a-preview.webp',
+      width: 1200,
+      height: 800,
+      placeholderColor: '#d8c9b8',
+      sizeBytes: 512,
+    });
+    const memory = Memory.createPhotos({
+      author: Author.anonymous(),
+      photos: [Photo.create({ position: 0, asset: asset(), preview, caption: '一张照片' })],
+      createdAt: now,
+    });
+
+    const item = memory.toPrimitives().photos[0];
+    expect(item?.url).toBe('/uploads/a.webp');
+    expect(item?.previewUrl).toBe('/uploads/a-preview.webp');
+    expect(item?.previewWidth).toBe(1200);
+    expect(item?.previewHeight).toBe(800);
+    expect(item?.previewSizeBytes).toBe(512);
+  });
+
+  it('摄影：旧数据没有预览图时回退到高清图', () => {
+    const memory = Memory.createPhotos({
+      author: Author.anonymous(),
+      photos: [photo(0)],
+      createdAt: now,
+    });
+
+    const item = memory.toPrimitives().photos[0];
+    expect(item?.previewUrl).toBe(item?.url);
+    expect(item?.previewWidth).toBe(item?.width);
+    expect(item?.previewHeight).toBe(item?.height);
+  });
+
   it('摄影：超过 3 张或没有照片都被拒绝', () => {
     expect(() => Memory.createPhotos({ author: Author.anonymous(), photos: [], createdAt: now })).toThrowError(
       DomainError,

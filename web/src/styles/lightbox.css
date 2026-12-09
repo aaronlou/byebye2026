@@ -54,15 +54,45 @@
 }
 
 .lightbox__image-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  max-width: 100%;
   min-width: 0;
 }
 
 .lightbox__image {
   display: block;
+  width: auto;
+  height: auto;
   max-width: 100%;
   /* 预留出上下留白与说明文字的位置，图片始终完整显示 */
   max-height: calc(100dvh - 11rem);
   object-fit: contain;
+}
+
+/* 预览图已经在列表里缓存，点开时立即垫在下面 */
+/* 预览图决定灯箱版面的尺寸，高清图绝对覆盖在上面 */
+.lightbox__image--preview {
+  filter: blur(1px);
+  opacity: 0.95;
+}
+
+.lightbox__image--large {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.lightbox__image--large.is-loaded {
+  opacity: 1;
 }
 
 .lightbox__caption {
