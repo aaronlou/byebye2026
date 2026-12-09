@@ -5,8 +5,9 @@ services:
     build: .
     container_name: byebye2026
     restart: unless-stopped
+    # 只允许宿主机上的 Caddy 反向代理访问，不直接暴露公网
     ports:
-      - '4000:4000'
+      - '127.0.0.1:4000:4000'
     environment:
       NODE_ENV: production
       PORT: '4000'
@@ -15,6 +16,13 @@ services:
       WRITE_RATE_LIMIT_PER_HOUR: '30'
     volumes:
       - byebye2026-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
 
 volumes:
   byebye2026-data:
+    # 固定卷名，备份路径和运维脚本不依赖 compose 项目名
+    name: byebye2026-data
