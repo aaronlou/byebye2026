@@ -25,11 +25,18 @@ export function Hero({ stats, onCompose }: HeroProps) {
       <p className="hero__channels">一句话 · 一组照片 · 一本读过的书</p>
 
       <div className="hero__actions">
-        <button className="button" type="button" onClick={() => onCompose('note')}>
-          写下你的留念
-        </button>
-        <button className="button button--compact button--quiet hero__secondary" type="button" onClick={() => onCompose('book')}>
-          分享一本书
+        <button
+          className="hero__cta"
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => onCompose('note')}
+        >
+          <span className="hero__cta-label">写下你的留念</span>
+          <span className="hero__cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
+              <path d="M8 3v10M3 8h10" />
+            </svg>
+          </span>
         </button>
       </div>
 

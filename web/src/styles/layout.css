@@ -199,8 +199,83 @@
   animation-delay: 0.34s;
 }
 
-.hero__secondary {
-  color: var(--ink-soft);
+.hero__cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  width: min(100%, 20rem);
+  min-height: 3.75rem;
+  padding: 0.95rem 1.35rem;
+  border: 1px solid var(--ink);
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow:
+    3px 3px 0 rgba(42, 39, 36, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition:
+    background-color 0.45s var(--ease-out),
+    color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out),
+    transform 0.45s var(--ease-out);
+}
+
+/* 内框让它像一枚压在纸上的印章，而不是普通网页按钮 */
+.hero__cta::before {
+  content: '';
+  position: absolute;
+  inset: 0.32rem;
+  border: 1px solid var(--hairline);
+  pointer-events: none;
+  transition: border-color 0.45s var(--ease-out);
+}
+
+.hero__cta-label {
+  position: relative;
+  z-index: 1;
+  font-size: 0.875rem;
+  letter-spacing: 0.3em;
+}
+
+.hero__cta-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  transition:
+    background-color 0.45s var(--ease-out),
+    color 0.45s var(--ease-out),
+    transform 0.45s var(--ease-out);
+}
+
+.hero__cta-icon svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.hero__cta:hover {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow:
+    4px 5px 0 rgba(42, 39, 36, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.hero__cta:hover::before {
+  border-color: rgba(246, 242, 234, 0.2);
+}
+
+.hero__cta:hover .hero__cta-icon {
+  background: var(--paper);
+  color: var(--ink);
+  transform: rotate(90deg);
 }
 
 .hero__stats {
