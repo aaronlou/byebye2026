@@ -28,7 +28,7 @@ export function Hero({ stats, onCompose }: HeroProps) {
         <button className="button" type="button" onClick={() => onCompose('note')}>
           写下你的留念
         </button>
-        <button className="text-button hero__secondary" type="button" onClick={() => onCompose('book')}>
+        <button className="button button--compact button--quiet hero__secondary" type="button" onClick={() => onCompose('book')}>
           分享一本书
         </button>
       </div>

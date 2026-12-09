@@ -74,8 +74,37 @@
 }
 
 .photo__trigger {
+  position: relative;
   display: block;
   width: 100%;
+  cursor: zoom-in;
+}
+
+/* 照片上的常驻提示：手机上也能一眼看出可以点开 */
+.photo__open {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  z-index: 1;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(251, 249, 244, 0.92);
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  pointer-events: none;
+  transition:
+    color 0.3s,
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+.photo__trigger:hover .photo__open,
+.photo__trigger:focus-visible .photo__open {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .photo-image {
@@ -83,6 +112,15 @@
   display: block;
   width: 100%;
   overflow: hidden;
+  border: 1px solid var(--hairline);
+  transition:
+    border-color 0.4s,
+    box-shadow 0.5s var(--ease-out);
+}
+
+.photo__trigger:hover .photo-image {
+  border-color: var(--hairline-strong);
+  box-shadow: 0 20px 40px -34px rgba(42, 39, 36, 0.8);
 }
 
 .photo-image img {

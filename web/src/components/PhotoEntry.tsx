@@ -26,6 +26,9 @@ export function PhotoEntry({ memory, onOpen }: PhotoEntryProps) {
                 height={photo.height}
                 placeholderColor={photo.placeholderColor}
               />
+              <span className="photo__open" aria-hidden="true">
+                查看
+              </span>
             </button>
             <figcaption className="photo__caption">
               <span className="photo__index" aria-hidden="true">

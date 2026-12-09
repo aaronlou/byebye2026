@@ -19,7 +19,7 @@ export function Header({ onCompose }: HeaderProps) {
       <a className="site-header__brand" href="#top">
         留念 <span>2026</span>
       </a>
-      <button className="text-button" type="button" onClick={onCompose}>
+      <button className="button button--small button--quiet" type="button" onClick={onCompose}>
         写下来
       </button>
     </header>

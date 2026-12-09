@@ -87,7 +87,7 @@ export function Composer({ isOpen, initialTab, onClose, onPublished }: ComposerP
           <h2 className="modal__title" id="composer-title">
             写下留念
           </h2>
-          <button className="text-button" type="button" disabled={isSubmitting} onClick={onClose}>
+          <button className="button button--small button--quiet modal__close" type="button" disabled={isSubmitting} onClick={onClose}>
             关闭
           </button>
         </header>

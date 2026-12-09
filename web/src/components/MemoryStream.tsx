@@ -70,7 +70,7 @@ export function MemoryStream({
     return (
       <div className="stream__status">
         <p>{error}</p>
-        <button className="text-button" type="button" onClick={onRetry}>
+        <button className="button button--small button--quiet" type="button" onClick={onRetry}>
           再试一次
         </button>
       </div>
@@ -82,9 +82,11 @@ export function MemoryStream({
     return (
       <div className="stream__status">
         <p>{empty.message}</p>
-        <button className="text-button" type="button" onClick={() => onCompose(empty.tab)}>
-          {empty.action}
-        </button>
+        {kind === 'book' ? null : (
+          <button className="button button--compact button--quiet" type="button" onClick={() => onCompose(empty.tab)}>
+            {empty.action}
+          </button>
+        )}
       </div>
     );
   }
@@ -105,7 +107,7 @@ export function MemoryStream({
         {isLoadingMore ? (
           <span className="stream__status stream__status--inline">加载中…</span>
         ) : hasMore ? (
-          <button className="text-button text-button--faint" type="button" onClick={onLoadMore}>
+          <button className="button button--small button--quiet" type="button" onClick={onLoadMore}>
             看更早的留念
           </button>
         ) : (
